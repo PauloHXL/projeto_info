@@ -1,0 +1,136 @@
+<section class="vehicle-list">
+  <header class="vehicle-list__header">
+    <div>
+      <h1>Veiculos</h1>
+      <p class="vehicle-list__subtitle">
+        {{ filteredVehicles.length }} de {{ vehicles.length }}
+        {{ vehicles.length === 1 ? 'registro' : 'registros' }} exibidos
+      </p>
+    </div>
+    <button type="button" (click)="refresh()" [disabled]="loading">
+      {{ loading ? 'Atualizando...' : 'Atualizar' }}
+    </button>
+  </header>
+
+  <section class="vehicle-list__filters">
+    <label>
+      Filtro rapido
+      <input type="text" placeholder="Placa, marca, modelo, chassi ou renavam" [formControl]="filterControl" />
+    </label>
+    <button type="button" (click)="filterControl.setValue('')" *ngIf="filterControl.value">
+      Limpar filtro
+    </button>
+  </section>
+
+  <section class="vehicle-list__form">
+    <div class="vehicle-list__form-header">
+      <h2>{{ formMode === 'create' ? 'Adicionar novo veiculo' : 'Editar veiculo' }}</h2>
+      <p *ngIf="formMode === 'edit'">Editando: {{ vehicleForm.value.plate }}</p>
+    </div>
+    <form [formGroup]="vehicleForm" (ngSubmit)="submitVehicle()">
+      <div class="vehicle-list__form-grid">
+        <label>
+          Placa
+          <input formControlName="plate" placeholder="ABC1D23" />
+          <span *ngIf="vehicleForm.controls.plate.touched && vehicleForm.controls.plate.invalid">
+            Informe uma placa no padrao Mercosul.
+          </span>
+        </label>
+        <label>
+          Chassi
+          <input formControlName="chassis" placeholder="17 caracteres" />
+          <span *ngIf="vehicleForm.controls.chassis.touched && vehicleForm.controls.chassis.invalid">
+            Informe um chassi valido.
+          </span>
+        </label>
+        <label>
+          Renavam
+          <input formControlName="renavam" placeholder="11 digitos" />
+          <span *ngIf="vehicleForm.controls.renavam.touched && vehicleForm.controls.renavam.invalid">
+            Informe um renavam valido.
+          </span>
+        </label>
+        <label>
+          Modelo
+          <input formControlName="model" />
+          <span *ngIf="vehicleForm.controls.model.touched && vehicleForm.controls.model.invalid">
+            Campo obrigatorio.
+          </span>
+        </label>
+        <label>
+          Marca
+          <input formControlName="brand" />
+          <span *ngIf="vehicleForm.controls.brand.touched && vehicleForm.controls.brand.invalid">
+            Campo obrigatorio.
+          </span>
+        </label>
+        <label>
+          Ano
+          <input formControlName="year" type="number" min="1900" max="2100" />
+          <span *ngIf="vehicleForm.controls.year.touched && vehicleForm.controls.year.invalid">
+            Informe um ano entre 1900 e 2100.
+          </span>
+        </label>
+      </div>
+      <div class="vehicle-list__form-actions">
+        <button type="submit" [disabled]="submitting">
+          {{
+            submitting
+              ? 'Salvando...'
+              : formMode === 'create'
+                ? 'Adicionar veiculo'
+                : 'Salvar alteracoes'
+          }}
+        </button>
+        <button type="button" class="ghost" *ngIf="formMode === 'edit'" (click)="cancelEdit()">
+          Cancelar edicao
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <p *ngIf="success" class="vehicle-list__alert vehicle-list__alert--success">{{ success }}</p>
+  <p *ngIf="error" class="vehicle-list__alert">{{ error }}</p>
+
+  <p *ngIf="loading" class="vehicle-list__hint">Carregando veiculos...</p>
+
+  <table *ngIf="!loading && filteredVehicles.length" class="vehicle-list__table">
+    <thead>
+      <tr>
+        <th>Placa</th>
+        <th>Chassi</th>
+        <th>Renavam</th>
+        <th>Modelo</th>
+        <th>Marca</th>
+        <th>Ano</th>
+        <th>Atualizado em</th>
+        <th>Acoes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let vehicle of filteredVehicles; trackBy: trackByVehicleId">
+        <td>{{ vehicle.plate }}</td>
+        <td>{{ vehicle.chassis }}</td>
+        <td>{{ vehicle.renavam }}</td>
+        <td>{{ vehicle.model }}</td>
+        <td>{{ vehicle.brand }}</td>
+        <td>{{ vehicle.year }}</td>
+        <td>{{ vehicle.updatedAt | date: 'short' }}</td>
+        <td class="vehicle-list__actions">
+          <button type="button" (click)="startEdit(vehicle)">Editar</button>
+          <button type="button" class="danger" (click)="deleteVehicle(vehicle)" [disabled]="deletingId === vehicle.id">
+            {{ deletingId === vehicle.id ? 'Removendo...' : 'Excluir' }}
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p *ngIf="!loading && !filteredVehicles.length && vehicles.length && !error" class="vehicle-list__hint">
+    Nenhum veiculo corresponde ao filtro aplicado.
+  </p>
+
+  <p *ngIf="!loading && !vehicles.length && !error" class="vehicle-list__hint">
+    Nenhum veiculo foi cadastrado ate o momento.
+  </p>
+</section>
